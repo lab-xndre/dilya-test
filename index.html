@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр: ГПК · УПК · КоАП РК</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#7a1f1d;--acc2:#a8322f;--ok:#1f7a3a;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fdecea;--hl:#fff1a8}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222226;--ink:#ececf0;--mute:#9a9aa2;--line:#33333a;--acc:#e0726d;--acc2:#f08a85;--ok:#5cc47e;--okbg:#1d3326;--bad:#ff7b72;--badbg:#3a1f1e;--hl:#5a4b12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px}
+html,body{overflow-x:hidden;max-width:100%}
+.art,.qtext,.opt,.card,.term{overflow-wrap:anywhere;word-break:break-word}
+.chap .btns{display:flex;gap:6px;flex-shrink:0}
+
+header nav{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;width:100%;max-width:980px;margin:0 auto}
+header .nav{padding:12px 8px;font-size:16px;font-weight:600;min-height:48px}
+header .nav.home{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px 16px 80px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:var(--acc2)}
+button.sm{padding:4px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 6px;font-size:19px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+details.sec>summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+.chap{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
+.chap .nm{flex:1}
+.chap .bar{width:90px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--line);color:var(--mute);white-space:nowrap}
+.types{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+.types label{font-size:14px;cursor:pointer}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.qtext{white-space:pre-wrap;font-size:17px;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:10px;white-space:normal}
+.opt b{color:var(--mute);margin-right:6px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.expl{margin-top:12px;padding:12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:6px}
+.art{white-space:pre-wrap;font-size:15px;max-height:420px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+mark{background:var(--hl);color:inherit}
+.res{font-size:40px;font-weight:700}
+input[type=search],select,input[type=number]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=search]{width:100%}
+.term{padding:10px 0;border-bottom:1px solid var(--line)}
+.term b{color:var(--acc)}
+.flash{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;cursor:pointer;padding:24px}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:6px}
+.loading{padding:40px;text-align:center;color:var(--mute)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+@media (max-width:640px){
+  main{padding:12px 10px 60px}
+  .chap{flex-wrap:wrap;padding:10px}
+  .chap .nm{flex:1 1 100%}
+  .chap .bar{flex:1}
+  .chap .btns{margin-left:auto}
+  details.sec>summary{flex-wrap:wrap}
+  details.sec>summary .sp{flex:1 1 100%}
+  .qtext{font-size:16px}
+  .opt{padding:13px 12px;min-height:48px}
+  button{min-height:40px}
+  .row>button{flex:1 1 auto}
+  .res{font-size:32px}
+  select{width:100%}
+  .types label{flex:1 1 100%}
+  h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <button class="nav home" onclick="go('home')">🏠 Главная</button>
+    <button class="nav" onclick="go('mistakes')">Мои ошибки</button>
+    <button class="nav" onclick="go('terms')">Термины</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script src="data/curated.js"></script>
+<script>
+const CODES = [
+  {id:'gpk', short:'ГПК', title:'Гражданский процессуальный кодекс РК', file:'data/gpk.js'},
+  {id:'upk', short:'УПК', title:'Уголовно-процессуальный кодекс РК', file:'data/upk.js'},
+  {id:'koap', short:'КоАП', title:'Кодекс РК об административных правонарушениях', file:'data/koap.js'},
+];
+const TYPES = {
+  concept:'Вопросы на понимание', term:'Терминология', actor:'Кто вправе / обязан', act:'Какой акт выносится',
+  list:'Что входит / не входит в перечень', number:'Сроки и цифры', sanction:'Санкции (взыскания)'
+};
+const app = document.getElementById('app');
+const LS = 'lawtrainer_v1';
+const DB = (()=>{ try{ const t='__t'; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }catch(e){ const m={}; return {getItem:k=>k in m?m[k]:null, setItem:(k,v)=>{m[k]=String(v)}}; } })();
+let STORE = JSON.parse(DB.getItem(LS) || '{}'); // qid -> {n:attempts, ok:last result 1/0, c:correct count}
+const save = () => DB.setItem(LS, JSON.stringify(STORE));
+let typeFilter = Object.assign(Object.fromEntries(Object.keys(TYPES).map(k=>[k,true])), JSON.parse(DB.getItem(LS+'_types') || '{}'));
+const loaded = {};
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function load(id){
+  if (loaded[id]) return Promise.resolve(loaded[id]);
+  return new Promise((res,rej)=>{
+    const c = CODES.find(c=>c.id===id);
+    const s = document.createElement('script'); s.src = c.file;
+    s.onload = ()=>{ res(prepare(id)); }; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function prepare(id){
+  const L = window.LAW[id];
+  const artIndex = {};
+  L.sections.forEach((s,si)=>s.ch.forEach((c,ci)=>c.arts.forEach(a=>{artIndex[a.n]={si,ci,a}})));
+  L.artIndex = artIndex;
+  L.questions.forEach((q,i)=>{q.id=id+':'+i});
+  (window.CURATED||[]).forEach((q,i)=>{
+    if (q.code!==id) return; const r = artIndex[q.a]; if(!r) return;
+    L.questions.push({id:'c:'+i, t:'concept', s:r.si, c:r.ci, a:q.a, q:q.q, o:q.o, e:q.e});
+  });
+  (window.CURATED_TERMS||[]).forEach(t=>{ if(t.code===id){ const r=artIndex[t.a]; L.glossary.push({term:t.term, def:t.def, a:t.a, s:r?r.si:0, c:r?r.ci:0}); }});
+  loaded[id]=L; return L;
+}
+
+function stat(qs){
+  let seen=0, ok=0; qs.forEach(q=>{const s=STORE[q.id]; if(s){seen++; if(s.ok) ok++;}});
+  return {total:qs.length, seen, ok, pct: qs.length? Math.round(ok*100/qs.length):0};
+}
+function barHtml(st){return `<div class="bar" title="${st.ok} из ${st.total} верно"><i style="width:${st.pct}%"></i></div>`}
+
+// ---------------- routing ----------------
+let route = {};
+function go(name, params={}){ route={name,...params}; render(); window.scrollTo(0,0); }
+async function render(){
+  const r = route.name || 'home';
+  if (r==='home') return renderHome();
+  if (r==='code') { app.innerHTML='<div class="loading">Загрузка кодекса…</div>'; await load(route.code); return renderCode(); }
+  if (r==='quiz') return renderQuiz();
+  if (r==='mistakes') { app.innerHTML='<div class="loading">Загрузка…</div>'; await Promise.all(CODES.map(c=>load(c.id))); return renderMistakes(); }
+  if (r==='terms') { app.innerHTML='<div class="loading">Загрузка…</div>'; await Promise.all(CODES.map(c=>load(c.id))); return renderTerms(); }
+  if (r==='read') { await load(route.code); return renderRead(); }
+}
+
+function renderHome(){
+  app.innerHTML = `
+  <p class="mute">Учите кодексы через тесты: по разделам, главам, терминам, срокам и санкциям. После каждого ответа — пояснение и полный текст статьи. Прогресс сохраняется в этом браузере.</p>
+  <div class="cards">${CODES.map(c=>`
+    <div class="card">
+      <h2>${c.short}</h2><div class="mute small">${c.title}</div>
+      <div id="st-${c.id}" class="small mute" style="margin:10px 0">${loaded[c.id]?'':'Нажмите, чтобы открыть'}</div>
+      <div class="row"><button class="pri" onclick="go('code',{code:'${c.id}'})">Открыть разделы</button></div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>Как заниматься</h2>
+    <ol class="small">
+      <li>Откройте кодекс и пройдите тест по главе — так материал усваивается кусками.</li>
+      <li>После ответа читайте пояснение и статью: правильный фрагмент подсвечен.</li>
+      <li>Раздел «Мои ошибки» собирает всё, где вы ошиблись в последний раз, — гоняйте его до нуля.</li>
+      <li>«Термины» — словарь и карточки по всем трём кодексам.</li>
+      <li>Перед экзаменом — «Экзамен» по всему кодексу (случайные вопросы).</li>
+    </ol>
+    <div class="small mute">Клавиши: <kbd>1</kbd>–<kbd>4</kbd> — ответ, <kbd>Enter</kbd> — дальше.</div>
+  </div>`;
+  CODES.forEach(c=>{ if(loaded[c.id]){ const st=stat(loaded[c.id].questions); document.getElementById('st-'+c.id).innerHTML = `${st.total} вопросов · верно ${st.ok} (${st.pct}%)${barHtml(st)}`; }});
+}
+
+function filtered(qs){ return qs.filter(q=>typeFilter[q.t]); }
+function typesHtml(L){
+  const cnt={}; L.questions.forEach(q=>cnt[q.t]=(cnt[q.t]||0)+1);
+  return `<div class="types">${Object.entries(TYPES).filter(([k])=>cnt[k]).map(([k,v])=>`<label><input type="checkbox" ${typeFilter[k]?'checked':''} onchange="typeFilter['${k}']=this.checked;DB.setItem(LS+'_types',JSON.stringify(typeFilter));renderCode()"> ${v} <span class="tag">${cnt[k]}</span></label>`).join('')}</div>`;
+}
+
+function renderCode(){
+  const L = loaded[route.code];
+  const all = filtered(L.questions);
+  const st = stat(all);
+  let h = `<div class="crumbs"><a href="#" onclick="go('home');return false">Главная</a> › ${L.short}</div>
+  <h2 style="margin:4px 0">${esc(L.title)}</h2>
+  <div class="card" style="margin:12px 0">
+    <div class="row"><b>Типы вопросов</b><span class="sp"></span><span class="small mute">выбрано ${all.length} из ${L.questions.length}</span></div>
+    ${typesHtml(L)}
+    <div class="row" style="margin-top:8px">
+      <button class="pri" onclick="startQuiz({code:'${L.id}',scope:'all',n:+document.getElementById('nq').value})">Экзамен по всему ${L.short}</button>
+      <label class="small">вопросов: <input id="nq" type="number" min="5" max="500" value="30" style="width:80px"></label>
+      <button onclick="startQuiz({code:'${L.id}',scope:'all',onlyNew:true,n:+document.getElementById('nq').value})">Только новые</button>
+      <button onclick="go('read',{code:'${L.id}'})">📖 Читать кодекс</button>
+    </div>
+    <div style="margin-top:10px" class="small">Прогресс: верно ${st.ok} из ${st.total} (${st.pct}%)${barHtml(st)}</div>
+  </div>`;
+  let lastPart=null;
+  L.sections.forEach((s,si)=>{
+    if (s.part && s.part!==lastPart){ h+=`<h3 style="margin:18px 0 4px">${esc(s.part)}</h3>`; lastPart=s.part; }
+    const sq = all.filter(q=>q.s===si); const sst=stat(sq);
+    h += `<details class="sec" ${route.open===si?'open':''}><summary><span class="sp">Раздел ${s.num}. ${esc(s.name)}</span><span class="tag">${sq.length} вопр.</span><span style="width:90px">${barHtml(sst)}</span>
+      <button class="sm pri" onclick="event.preventDefault();startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест</button></summary>`;
+    let lastSub=null;
+    s.ch.forEach((c,ci)=>{
+      if (c.sub && c.sub!==lastSub){ h+=`<div class="chap mute small"><b>${esc(c.sub)}</b></div>`; lastSub=c.sub; }
+      const cq = sq.filter(q=>q.c===ci); const cst=stat(cq);
+      const live = c.arts.filter(a=>!a.x).length;
+      h += `<div class="chap"><span class="nm">Глава ${c.num}. ${esc(c.name)} <span class="mute small">· ст. ${c.arts.length?c.arts[0].n+'–'+c.arts[c.arts.length-1].n:'—'}${live<c.arts.length?' (искл. '+(c.arts.length-live)+')':''}</span></span>
+        <span class="tag">${cq.length}</span>${barHtml(cst)}
+        <span class="btns"><button class="sm" onclick="go('read',{code:'${L.id}',s:${si},c:${ci}})">📖 Читать</button>
+        <button class="sm pri" ${cq.length?'':'disabled'} onclick="startQuiz({code:'${L.id}',scope:'ch',s:${si},c:${ci}})">Тест</button></span></div>`;
+    });
+    h += `</details>`;
+  });
+  app.innerHTML = h;
+}
+
+// ---------------- quiz ----------------
+let QZ = null;
+function startQuiz(opt){
+  if (route.name==='read') opt.back = {...route};
+  const L = loaded[opt.code];
+  let qs;
+  if (opt.list) qs = opt.list;
+  else {
+    qs = filtered(L.questions);
+    if (opt.scope==='sec') qs = qs.filter(q=>q.s===opt.s);
+    if (opt.scope==='ch') qs = qs.filter(q=>q.s===opt.s && q.c===opt.c);
+    if (opt.scope==='art') qs = qs.filter(q=>String(q.a)===String(opt.a));
+    if (opt.onlyNew) qs = qs.filter(q=>!STORE[q.id]);
+  }
+  if (!qs.length){ alert('По этой части нет вопросов для выбранных типов. Включите больше типов вопросов на странице кодекса.'); return; }
+  // within a chapter keep article order but mix types; for big scopes shuffle and cut
+  if (opt.scope==='ch') qs = shuffle(qs).sort((a,b)=>artKey(a.a)-artKey(b.a));
+  else qs = shuffle(qs);
+  if (opt.n) qs = qs.slice(0, opt.n);
+  QZ = {opt, qs, i:0, right:0, wrong:[], answered:false, order:null};
+  go('quiz');
+}
+function artKey(n){const [a,b]=String(n).split('-');return (+a)*100+(+b||0)}
+function titleOf(opt){
+  if (opt.title) return opt.title;
+  const L = loaded[opt.code];
+  if (opt.scope==='sec') return `${L.short} · Раздел ${L.sections[opt.s].num}`;
+  if (opt.scope==='ch') return `${L.short} · Глава ${L.sections[opt.s].ch[opt.c].num}. ${L.sections[opt.s].ch[opt.c].name}`;
+  if (opt.scope==='art') return `${L.short} · Статья ${opt.a}`;
+  return `${L.short} · экзамен`;
+}
+function codeOfQ(q){ return q.id.startsWith('c:') ? (window.CURATED[+q.id.slice(2)].code) : q.id.split(':')[0]; }
+
+function renderQuiz(){
+  if (!QZ) return go('home');
+  if (QZ.i >= QZ.qs.length) return renderResult();
+  const q = QZ.qs[QZ.i];
+  const L = loaded[codeOfQ(q)];
+  QZ.order = shuffle(q.o.map((_,k)=>k));
+  QZ.answered = false;
+  const ref = L.artIndex[q.a];
+  app.innerHTML = `
+  <div class="crumbs">${esc(titleOf(QZ.opt))} · вопрос ${QZ.i+1} из ${QZ.qs.length} · верно ${QZ.right}</div>
+  <div class="bar" style="margin-bottom:12px"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div>
+  <div class="q">
+    <div class="row small mute"><span class="tag">${TYPES[q.t]||q.t}</span><span>${L.short}, ст. ${q.a}</span></div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div id="opts">${QZ.order.map((k,j)=>`<button class="opt" data-k="${k}" onclick="answer(${j})"><b>${j+1}</b>${esc(q.o[k])}</button>`).join('')}</div>
+    <div id="after"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button onclick='${QZ.opt.back?`go("read",${JSON.stringify(QZ.opt.back)})`:`go("code",{code:"${QZ.opt.code}"})`}'>Выйти</button><span class="sp"></span><button onclick="answer(-1)">Не знаю</button></div>`;
+}
+function answer(j){
+  if (QZ.answered) return;
+  QZ.answered = true;
+  const q = QZ.qs[QZ.i];
+  const L = loaded[codeOfQ(q)];
+  const picked = j>=0 ? QZ.order[j] : -1;
+  const ok = picked===0;
+  const s = STORE[q.id] || {n:0,c:0}; s.n++; if(ok) s.c++; s.ok = ok?1:0; s.t=Date.now(); STORE[q.id]=s; save();
+  if (ok) QZ.right++; else QZ.wrong.push(q);
+  document.querySelectorAll('#opts .opt').forEach(b=>{ const k=+b.dataset.k; b.disabled=true; if(k===0) b.classList.add('ok'); else if(k===picked) b.classList.add('bad'); });
+  const ref = L.artIndex[q.a];
+  const art = ref ? ref.a : null;
+  let body = '';
+  if (art){
+    const txt = art.p.join('\n');
+    const ans = q.o[0].replace(/…$/,'');
+    let html = esc(txt);
+    const needle = esc(ans.length>12 ? ans.slice(0, Math.min(ans.length, 80)) : ans);
+    if (needle.length>2){ const ix = html.toLowerCase().indexOf(needle.toLowerCase()); if(ix>=0) html = html.slice(0,ix)+'<mark>'+html.slice(ix,ix+needle.length)+'</mark>'+html.slice(ix+needle.length); }
+    const sec = L.sections[ref.si], ch = sec.ch[ref.ci];
+    body = `<details ${ok?'':'open'}><summary class="small">Статья ${art.n}. ${esc(art.t)} <span class="mute">(Раздел ${sec.num}, Глава ${ch.num})</span></summary><div class="art">${html}</div></details>`;
+  }
+  document.getElementById('after').innerHTML = `
+    <div class="expl"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Верно!':'Неверно.'}</b> Правильный ответ: <b>${esc(q.o[0])}</b>${q.e?`<div class="small" style="margin-top:6px">${esc(q.e)}</div>`:''}${body}</div>
+    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" id="nextb" onclick="QZ.i++;renderQuiz();window.scrollTo(0,0)">Дальше →</button></div>`;
+}
+function renderResult(){
+  const n = QZ.qs.length, pct = Math.round(QZ.right*100/n);
+  app.innerHTML = `<div class="card" style="text-align:center">
+    <div class="mute">${esc(titleOf(QZ.opt))}</div>
+    <div class="res" style="color:${pct>=80?'var(--ok)':pct>=50?'var(--acc)':'var(--bad)'}">${QZ.right} / ${n}</div>
+    <div>${pct}% верно</div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      ${QZ.wrong.length?`<button class="pri" onclick="retryWrong()">Повторить ошибки (${QZ.wrong.length})</button>`:''}
+      <button onclick="startQuiz(QZ.opt)">Пройти заново</button>
+      ${QZ.opt.back?`<button onclick='go("read",${JSON.stringify(QZ.opt.back)})'>Назад к чтению</button>`:''}<button onclick="go('code',{code:'${QZ.opt.code}',open:${QZ.opt.s ?? -1}})">К разделам</button>
+    </div></div>
+    ${QZ.wrong.length?`<h3>Ошибки</h3>`+QZ.wrong.map(q=>`<div class="card small" style="margin:8px 0"><div class="mute">ст. ${q.a}</div>${esc(q.q)}<div style="margin-top:6px">✔ <b>${esc(q.o[0])}</b></div></div>`).join(''):''}`;
+}
+function retryWrong(){ const o = {...QZ.opt, list: QZ.wrong.slice(), title:'Работа над ошибками', n:0, scope:'list'}; startQuiz(o); }
+
+// ---------------- mistakes ----------------
+function renderMistakes(){
+  let h = `<h2>Мои ошибки</h2><p class="mute small">Здесь вопросы, на которые вы в последний раз ответили неверно. Ответили верно — вопрос уходит из списка.</p>`;
+  CODES.forEach(c=>{
+    const L = loaded[c.id];
+    const qs = L.questions.filter(q=>STORE[q.id] && !STORE[q.id].ok);
+    h += `<div class="card" style="margin:10px 0"><div class="row"><b>${c.short}</b><span class="tag">${qs.length}</span><span class="sp"></span>
+      <button class="pri" ${qs.length?'':'disabled'} onclick="startQuiz({code:'${c.id}',list:loaded['${c.id}'].questions.filter(q=>STORE[q.id]&&!STORE[q.id].ok),title:'Ошибки ${c.short}',scope:'list'})">Прорешать</button></div></div>`;
+  });
+  h += `<div class="row" style="margin-top:20px"><span class="sp"></span><button class="sm" onclick="if(confirm('Сбросить весь прогресс?')){STORE={};save();go('home')}">Сбросить прогресс</button></div>`;
+  app.innerHTML = h;
+}
+
+// ---------------- glossary ----------------
+let FL = null;
+function renderTerms(){
+  const code = route.code || 'all';
+  const terms = [];
+  CODES.forEach(c=>{ if(code==='all'||code===c.id) loaded[c.id].glossary.forEach(t=>terms.push({...t, code:c.id, short:c.short})); });
+  const seen = new Set(); const uniq = terms.filter(t=>{const k=t.code+t.term.toLowerCase()+t.def.slice(0,40); if(seen.has(k)) return false; seen.add(k); return true;});
+  app.innerHTML = `<h2>Терминология</h2>
+  <div class="row"><select onchange="go('terms',{code:this.value})"><option value="all">Все кодексы</option>${CODES.map(c=>`<option value="${c.id}" ${code===c.id?'selected':''}>${c.short}</option>`).join('')}</select>
+  <button class="pri" onclick="startFlash()">Карточки</button><button onclick="termQuiz()">Тест по терминам</button><span class="mute small">${uniq.length} терминов</span></div>
+  <input type="search" placeholder="Поиск термина…" oninput="filterTerms(this.value)" style="margin:12px 0">
+  <div id="tlist" class="card">${uniq.map((t,i)=>`<div class="term" data-s="${esc((t.term+' '+t.def).toLowerCase())}"><b>${esc(t.term)}</b> <span class="tag">${t.short} ст. ${t.a}</span><div class="small">${esc(t.def)}</div></div>`).join('')}</div>`;
+  FL = {terms: uniq};
+}
+function filterTerms(v){ v=v.toLowerCase(); document.querySelectorAll('#tlist .term').forEach(e=>e.style.display = e.dataset.s.includes(v)?'':'none'); }
+function startFlash(){
+  FL.order = shuffle(FL.terms); FL.i=0; FL.back=false; drawFlash();
+}
+function drawFlash(){
+  const t = FL.order[FL.i];
+  app.innerHTML = `<div class="crumbs">Карточки · ${FL.i+1} из ${FL.order.length}</div>
+  <div class="card flash" onclick="FL.back=!FL.back;drawFlash()">${FL.back?`<div><div class="small mute">${t.short}, ст. ${t.a}</div><div style="font-size:17px">${esc(t.def)}</div></div>`:`<b>${esc(t.term)}</b>`}</div>
+  <div class="row" style="margin-top:12px"><button onclick="go('terms',{code:route.code})">Выйти</button><span class="sp"></span>
+  <button onclick="FL.i=Math.max(0,FL.i-1);FL.back=false;drawFlash()">←</button><button class="pri" onclick="FL.back=!FL.back;drawFlash()">Перевернуть</button><button onclick="FL.i=(FL.i+1)%FL.order.length;FL.back=false;drawFlash()">→</button></div>
+  <p class="small mute">Нажмите на карточку, чтобы увидеть определение.</p>`;
+}
+function termQuiz(){
+  const code = route.code || 'all';
+  const list = []; CODES.forEach(c=>{ if(code==='all'||code===c.id) list.push(...loaded[c.id].questions.filter(q=>q.t==='term'||q.t==='concept')); });
+  startQuiz({code: code==='all'?'upk':code, list: shuffle(list).slice(0,40), title:'Терминология', scope:'list'});
+}
+
+// ---------------- reader ----------------
+function cntQ(L,f){ return filtered(L.questions).filter(f).length; }
+function prevNext(L,si,ci){
+  const flat=[]; L.sections.forEach((s,a)=>s.ch.forEach((c,b)=>flat.push([a,b])));
+  const i=flat.findIndex(x=>x[0]===si&&x[1]===ci); let h='';
+  if(i>0) h+=`<button onclick="go('read',{code:'${L.id}',s:${flat[i-1][0]},c:${flat[i-1][1]}})">← Предыдущая глава</button>`;
+  h+='<span class="sp"></span>';
+  if(i<flat.length-1) h+=`<button onclick="go('read',{code:'${L.id}',s:${flat[i+1][0]},c:${flat[i+1][1]}})">Следующая глава →</button>`;
+  return h;
+}
+function renderRead(){
+  const L = loaded[route.code];
+  const si = route.s ?? 0, ci = route.c ?? 0;
+  const sec = L.sections[si], ch = sec.ch[ci];
+  const opts = []; L.sections.forEach((s,a)=>s.ch.forEach((c,b)=>opts.push(`<option value="${a},${b}" ${a===si&&b===ci?'selected':''}>Р.${s.num} · Гл. ${c.num}. ${esc(c.name.slice(0,80))}</option>`)));
+  app.innerHTML = `<div class="crumbs"><a href="#" onclick="go('code',{code:'${L.id}'});return false">${L.short}</a> › чтение</div>
+  <div class="row"><select style="max-width:100%;flex:1" onchange="const [a,b]=this.value.split(',');go('read',{code:'${L.id}',s:+a,c:+b})">${opts.join('')}</select>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="pri" onclick="startQuiz({code:'${L.id}',scope:'ch',s:${si},c:${ci}})">Тест по главе ${ch.num} (${cntQ(L,q=>q.s===si&&q.c===ci)})</button>
+    <button onclick="startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест по разделу ${sec.num} (${cntQ(L,q=>q.s===si)})</button>
+  </div>
+  <h3>Раздел ${sec.num}. ${esc(sec.name)}<br>Глава ${ch.num}. ${esc(ch.name)}</h3>
+  ${ch.arts.map(a=>{ const n=cntQ(L,q=>String(q.a)===String(a.n)); return `<div class="card" style="margin:10px 0"><b>Статья ${a.n}. ${esc(a.t)}</b><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(a.p.join('\n'))}</div>
+    ${a.x?'':`<div class="row" style="margin-top:10px"><button class="sm pri" ${n?'':'disabled'} onclick="startQuiz({code:'${L.id}',scope:'art',a:'${a.n}'})">Тест по статье ${a.n} (${n})</button></div>`}</div>`}).join('')}
+  <div class="row" style="margin:14px 0">${prevNext(L,si,ci)}</div>`;
+}
+
+document.addEventListener('keydown', e=>{
+  if (route.name!=='quiz' || !QZ) return;
+  if (!QZ.answered && /^[1-9]$/.test(e.key)){ const j=+e.key-1; if (j<QZ.qs[QZ.i].o.length) answer(j); }
+  else if (QZ.answered && e.key==='Enter'){ e.preventDefault(); QZ.i++; renderQuiz(); window.scrollTo(0,0); }
+});
+go('home');
+</script>
+</body>
+</html>
