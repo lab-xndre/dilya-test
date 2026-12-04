@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тренажёр: ГПК · УПК · КоАП РК</title>
+<title>Тренажёр: ГПК · УПК · КоАП · СЭД · Нотариат · Коррупция</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#7a1f1d;--acc2:#a8322f;--ok:#1f7a3a;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fdecea;--hl:#fff1a8}
 @media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222226;--ink:#ececf0;--mute:#9a9aa2;--line:#33333a;--acc:#e0726d;--acc2:#f08a85;--ok:#5cc47e;--okbg:#1d3326;--bad:#ff7b72;--badbg:#3a1f1e;--hl:#5a4b12}}
@@ -90,11 +90,22 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
 <main id="app"></main>
 
 <script src="data/curated.js"></script>
+<script src="data/manual_gpk.js" onerror="void 0"></script>
+<script src="data/manual_upk.js" onerror="void 0"></script>
+<script src="data/manual_koap.js" onerror="void 0"></script>
+<script src="data/manual_sed.js" onerror="void 0"></script>
+<script src="data/manual_eth.js" onerror="void 0"></script>
+<script src="data/manual_not.js" onerror="void 0"></script>
+<script src="data/manual_kor.js" onerror="void 0"></script>
 <script>
 const CODES = [
   {id:'gpk', short:'ГПК', title:'Гражданский процессуальный кодекс РК', file:'data/gpk.js'},
   {id:'upk', short:'УПК', title:'Уголовно-процессуальный кодекс РК', file:'data/upk.js'},
   {id:'koap', short:'КоАП', title:'Кодекс РК об административных правонарушениях', file:'data/koap.js'},
+  {id:'sed', short:'СЭД', title:'Закон РК «О судебно-экспертной деятельности»', file:'data/sed.js'},
+  {id:'eth', short:'Этика эксперта', title:'Кодекс этики судебного эксперта (приказ МЮ РК № 304)', file:'data/eth.js', unit:'Пункт', u:'п.'},
+  {id:'not', short:'Нотариат', title:'Закон РК «О нотариате»', file:'data/not.js'},
+  {id:'kor', short:'Коррупция', title:'Закон РК «О противодействии коррупции»', file:'data/kor.js'},
 ];
 const TYPES = {
   concept:'Вопросы на понимание', term:'Терминология', actor:'Кто вправе / обязан', act:'Какой акт выносится',
@@ -108,6 +119,9 @@ const save = () => DB.setItem(LS, JSON.stringify(STORE));
 let typeFilter = Object.assign(Object.fromEntries(Object.keys(TYPES).map(k=>[k,true])), JSON.parse(DB.getItem(LS+'_types') || '{}'));
 const loaded = {};
 
+function unitOf(id){ const c=CODES.find(c=>c.id===id)||{}; return {U:c.unit||'Статья', u:c.u||'ст.'}; }
+function artLabel(id,a){ const {U}=unitOf(id); return U==='Пункт' ? `Пункт ${a.n}` : `Статья ${a.n}. ${esc(a.t)}`; }
+function secLabel(s){ return s.num ? `Раздел ${s.num}. ${esc(s.name)}` : esc(s.name); }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -128,7 +142,7 @@ function prepare(id){
   L.questions.forEach((q,i)=>{q.id=id+':'+i});
   (window.CURATED||[]).forEach((q,i)=>{
     if (q.code!==id) return; const r = artIndex[q.a]; if(!r) return;
-    L.questions.push({id:'c:'+i, t:'concept', s:r.si, c:r.ci, a:q.a, q:q.q, o:q.o, e:q.e});
+    L.questions.push({id:'c:'+id+':'+hashStr(q.q), t:'concept', s:r.si, c:r.ci, a:q.a, q:q.q, o:q.o, e:q.e});
   });
   (window.CURATED_TERMS||[]).forEach(t=>{ if(t.code===id){ const r=artIndex[t.a]; L.glossary.push({term:t.term, def:t.def, a:t.a, s:r?r.si:0, c:r?r.ci:0}); }});
   loaded[id]=L; return L;
@@ -204,14 +218,14 @@ function renderCode(){
   L.sections.forEach((s,si)=>{
     if (s.part && s.part!==lastPart){ h+=`<h3 style="margin:18px 0 4px">${esc(s.part)}</h3>`; lastPart=s.part; }
     const sq = all.filter(q=>q.s===si); const sst=stat(sq);
-    h += `<details class="sec" ${route.open===si?'open':''}><summary><span class="sp">Раздел ${s.num}. ${esc(s.name)}</span><span class="tag">${sq.length} вопр.</span><span style="width:90px">${barHtml(sst)}</span>
+    h += `<details class="sec" ${route.open===si?'open':''}><summary><span class="sp">${secLabel(s)}</span><span class="tag">${sq.length} вопр.</span><span style="width:90px">${barHtml(sst)}</span>
       <button class="sm pri" onclick="event.preventDefault();startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест</button></summary>`;
     let lastSub=null;
     s.ch.forEach((c,ci)=>{
       if (c.sub && c.sub!==lastSub){ h+=`<div class="chap mute small"><b>${esc(c.sub)}</b></div>`; lastSub=c.sub; }
       const cq = sq.filter(q=>q.c===ci); const cst=stat(cq);
       const live = c.arts.filter(a=>!a.x).length;
-      h += `<div class="chap"><span class="nm">Глава ${c.num}. ${esc(c.name)} <span class="mute small">· ст. ${c.arts.length?c.arts[0].n+'–'+c.arts[c.arts.length-1].n:'—'}${live<c.arts.length?' (искл. '+(c.arts.length-live)+')':''}</span></span>
+      h += `<div class="chap"><span class="nm">Глава ${c.num}. ${esc(c.name)} <span class="mute small">· ${unitOf(L.id).u} ${c.arts.length?c.arts[0].n+'–'+c.arts[c.arts.length-1].n:'—'}${live<c.arts.length?' (искл. '+(c.arts.length-live)+')':''}</span></span>
         <span class="tag">${cq.length}</span>${barHtml(cst)}
         <span class="btns"><button class="sm" onclick="go('read',{code:'${L.id}',s:${si},c:${ci}})">📖 Читать</button>
         <button class="sm pri" ${cq.length?'':'disabled'} onclick="startQuiz({code:'${L.id}',scope:'ch',s:${si},c:${ci}})">Тест</button></span></div>`;
@@ -247,12 +261,13 @@ function artKey(n){const [a,b]=String(n).split('-');return (+a)*100+(+b||0)}
 function titleOf(opt){
   if (opt.title) return opt.title;
   const L = loaded[opt.code];
-  if (opt.scope==='sec') return `${L.short} · Раздел ${L.sections[opt.s].num}`;
+  if (opt.scope==='sec') return `${L.short} · ${secLabel(L.sections[opt.s])}`;
   if (opt.scope==='ch') return `${L.short} · Глава ${L.sections[opt.s].ch[opt.c].num}. ${L.sections[opt.s].ch[opt.c].name}`;
-  if (opt.scope==='art') return `${L.short} · Статья ${opt.a}`;
+  if (opt.scope==='art') return `${L.short} · ${unitOf(L.id).U} ${opt.a}`;
   return `${L.short} · экзамен`;
 }
-function codeOfQ(q){ return q.id.startsWith('c:') ? (window.CURATED[+q.id.slice(2)].code) : q.id.split(':')[0]; }
+function codeOfQ(q){ return q.id.startsWith('c:') ? q.id.split(':')[1] : q.id.split(':')[0]; }
+function hashStr(t){ let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36); }
 
 function renderQuiz(){
   if (!QZ) return go('home');
@@ -266,7 +281,7 @@ function renderQuiz(){
   <div class="crumbs">${esc(titleOf(QZ.opt))} · вопрос ${QZ.i+1} из ${QZ.qs.length} · верно ${QZ.right}</div>
   <div class="bar" style="margin-bottom:12px"><i style="width:${QZ.i*100/QZ.qs.length}%"></i></div>
   <div class="q">
-    <div class="row small mute"><span class="tag">${TYPES[q.t]||q.t}</span><span>${L.short}, ст. ${q.a}</span></div>
+    <div class="row small mute"><span class="tag">${TYPES[q.t]||q.t}</span><span>${L.short}, ${unitOf(L.id).u} ${q.a}</span></div>
     <div class="qtext">${esc(q.q)}</div>
     <div id="opts">${QZ.order.map((k,j)=>`<button class="opt" data-k="${k}" onclick="answer(${j})"><b>${j+1}</b>${esc(q.o[k])}</button>`).join('')}</div>
     <div id="after"></div>
@@ -293,7 +308,7 @@ function answer(j){
     const needle = esc(ans.length>12 ? ans.slice(0, Math.min(ans.length, 80)) : ans);
     if (needle.length>2){ const ix = html.toLowerCase().indexOf(needle.toLowerCase()); if(ix>=0) html = html.slice(0,ix)+'<mark>'+html.slice(ix,ix+needle.length)+'</mark>'+html.slice(ix+needle.length); }
     const sec = L.sections[ref.si], ch = sec.ch[ref.ci];
-    body = `<details ${ok?'':'open'}><summary class="small">Статья ${art.n}. ${esc(art.t)} <span class="mute">(Раздел ${sec.num}, Глава ${ch.num})</span></summary><div class="art">${html}</div></details>`;
+    body = `<details ${ok?'':'open'}><summary class="small">${artLabel(L.id,art)} <span class="mute">(${sec.num?'Раздел '+sec.num+', ':''}Глава ${ch.num})</span></summary><div class="art">${html}</div></details>`;
   }
   document.getElementById('after').innerHTML = `
     <div class="expl"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'Верно!':'Неверно.'}</b> Правильный ответ: <b>${esc(q.o[0])}</b>${q.e?`<div class="small" style="margin-top:6px">${esc(q.e)}</div>`:''}${body}</div>
@@ -310,7 +325,7 @@ function renderResult(){
       <button onclick="startQuiz(QZ.opt)">Пройти заново</button>
       ${QZ.opt.back?`<button onclick='go("read",${JSON.stringify(QZ.opt.back)})'>Назад к чтению</button>`:''}<button onclick="go('code',{code:'${QZ.opt.code}',open:${QZ.opt.s ?? -1}})">К разделам</button>
     </div></div>
-    ${QZ.wrong.length?`<h3>Ошибки</h3>`+QZ.wrong.map(q=>`<div class="card small" style="margin:8px 0"><div class="mute">ст. ${q.a}</div>${esc(q.q)}<div style="margin-top:6px">✔ <b>${esc(q.o[0])}</b></div></div>`).join(''):''}`;
+    ${QZ.wrong.length?`<h3>Ошибки</h3>`+QZ.wrong.map(q=>`<div class="card small" style="margin:8px 0"><div class="mute">${unitOf(QZ.opt.code).u} ${q.a}</div>${esc(q.q)}<div style="margin-top:6px">✔ <b>${esc(q.o[0])}</b></div></div>`).join(''):''}`;
 }
 function retryWrong(){ const o = {...QZ.opt, list: QZ.wrong.slice(), title:'Работа над ошибками', n:0, scope:'list'}; startQuiz(o); }
 
@@ -338,7 +353,7 @@ function renderTerms(){
   <div class="row"><select onchange="go('terms',{code:this.value})"><option value="all">Все кодексы</option>${CODES.map(c=>`<option value="${c.id}" ${code===c.id?'selected':''}>${c.short}</option>`).join('')}</select>
   <button class="pri" onclick="startFlash()">Карточки</button><button onclick="termQuiz()">Тест по терминам</button><span class="mute small">${uniq.length} терминов</span></div>
   <input type="search" placeholder="Поиск термина…" oninput="filterTerms(this.value)" style="margin:12px 0">
-  <div id="tlist" class="card">${uniq.map((t,i)=>`<div class="term" data-s="${esc((t.term+' '+t.def).toLowerCase())}"><b>${esc(t.term)}</b> <span class="tag">${t.short} ст. ${t.a}</span><div class="small">${esc(t.def)}</div></div>`).join('')}</div>`;
+  <div id="tlist" class="card">${uniq.map((t,i)=>`<div class="term" data-s="${esc((t.term+' '+t.def).toLowerCase())}"><b>${esc(t.term)}</b> <span class="tag">${t.short} ${unitOf(t.code).u} ${t.a}</span><div class="small">${esc(t.def)}</div></div>`).join('')}</div>`;
   FL = {terms: uniq};
 }
 function filterTerms(v){ v=v.toLowerCase(); document.querySelectorAll('#tlist .term').forEach(e=>e.style.display = e.dataset.s.includes(v)?'':'none'); }
@@ -348,7 +363,7 @@ function startFlash(){
 function drawFlash(){
   const t = FL.order[FL.i];
   app.innerHTML = `<div class="crumbs">Карточки · ${FL.i+1} из ${FL.order.length}</div>
-  <div class="card flash" onclick="FL.back=!FL.back;drawFlash()">${FL.back?`<div><div class="small mute">${t.short}, ст. ${t.a}</div><div style="font-size:17px">${esc(t.def)}</div></div>`:`<b>${esc(t.term)}</b>`}</div>
+  <div class="card flash" onclick="FL.back=!FL.back;drawFlash()">${FL.back?`<div><div class="small mute">${t.short}, ${unitOf(t.code).u} ${t.a}</div><div style="font-size:17px">${esc(t.def)}</div></div>`:`<b>${esc(t.term)}</b>`}</div>
   <div class="row" style="margin-top:12px"><button onclick="go('terms',{code:route.code})">Выйти</button><span class="sp"></span>
   <button onclick="FL.i=Math.max(0,FL.i-1);FL.back=false;drawFlash()">←</button><button class="pri" onclick="FL.back=!FL.back;drawFlash()">Перевернуть</button><button onclick="FL.i=(FL.i+1)%FL.order.length;FL.back=false;drawFlash()">→</button></div>
   <p class="small mute">Нажмите на карточку, чтобы увидеть определение.</p>`;
@@ -373,17 +388,17 @@ function renderRead(){
   const L = loaded[route.code];
   const si = route.s ?? 0, ci = route.c ?? 0;
   const sec = L.sections[si], ch = sec.ch[ci];
-  const opts = []; L.sections.forEach((s,a)=>s.ch.forEach((c,b)=>opts.push(`<option value="${a},${b}" ${a===si&&b===ci?'selected':''}>Р.${s.num} · Гл. ${c.num}. ${esc(c.name.slice(0,80))}</option>`)));
+  const opts = []; L.sections.forEach((s,a)=>s.ch.forEach((c,b)=>opts.push(`<option value="${a},${b}" ${a===si&&b===ci?'selected':''}>${s.num?'Р.'+s.num+' · ':''}Гл. ${c.num}. ${esc(c.name.slice(0,80))}</option>`)));
   app.innerHTML = `<div class="crumbs"><a href="#" onclick="go('code',{code:'${L.id}'});return false">${L.short}</a> › чтение</div>
   <div class="row"><select style="max-width:100%;flex:1" onchange="const [a,b]=this.value.split(',');go('read',{code:'${L.id}',s:+a,c:+b})">${opts.join('')}</select>
   </div>
   <div class="row" style="margin-top:8px">
     <button class="pri" onclick="startQuiz({code:'${L.id}',scope:'ch',s:${si},c:${ci}})">Тест по главе ${ch.num} (${cntQ(L,q=>q.s===si&&q.c===ci)})</button>
-    <button onclick="startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест по разделу ${sec.num} (${cntQ(L,q=>q.s===si)})</button>
+    ${sec.num?`<button onclick="startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест по разделу ${sec.num} (${cntQ(L,q=>q.s===si)})</button>`:`<button onclick="startQuiz({code:'${L.id}',scope:'sec',s:${si}})">Тест по всему акту (${cntQ(L,q=>q.s===si)})</button>`}
   </div>
-  <h3>Раздел ${sec.num}. ${esc(sec.name)}<br>Глава ${ch.num}. ${esc(ch.name)}</h3>
-  ${ch.arts.map(a=>{ const n=cntQ(L,q=>String(q.a)===String(a.n)); return `<div class="card" style="margin:10px 0"><b>Статья ${a.n}. ${esc(a.t)}</b><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(a.p.join('\n'))}</div>
-    ${a.x?'':`<div class="row" style="margin-top:10px"><button class="sm pri" ${n?'':'disabled'} onclick="startQuiz({code:'${L.id}',scope:'art',a:'${a.n}'})">Тест по статье ${a.n} (${n})</button></div>`}</div>`}).join('')}
+  <h3>${secLabel(sec)}<br>Глава ${ch.num}. ${esc(ch.name)}</h3>
+  ${ch.arts.map(a=>{ const n=cntQ(L,q=>String(q.a)===String(a.n)); return `<div class="card" style="margin:10px 0"><b>${artLabel(L.id,a)}</b><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(a.p.join('\n'))}</div>
+    ${a.x?'':`<div class="row" style="margin-top:10px"><button class="sm pri" ${n?'':'disabled'} onclick="startQuiz({code:'${L.id}',scope:'art',a:'${a.n}'})">Тест по ${unitOf(L.id).U==='Пункт'?'пункту':'статье'} ${a.n} (${n})</button></div>`}</div>`}).join('')}
   <div class="row" style="margin:14px 0">${prevNext(L,si,ci)}</div>`;
 }
 
